@@ -5,18 +5,17 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # ------------------------------------------------------------------
-# RIFE (AI Frame Interpolation) — lock/unlock per ABI via macro
+# Proyek ini hanya menargetkan arm64-v8a (64-bit). Dukungan armeabi-v7a
+# (32-bit) sengaja dihapus — gagalkan build eksplisit kalau ada yang
+# mencoba compile untuk ABI lain, daripada diam-diam salah target.
 # ------------------------------------------------------------------
-if(ANDROID_ABI STREQUAL "armeabi-v7a")
-    add_definitions(-DMSVP_RIFE_ENABLED=0)
-    add_definitions(-DMSVP_HW_ACCEL_FULL=0)
-    message(STATUS "[MSVP] RIFE DIKUNCI untuk ABI: ${ANDROID_ABI}")
-else()
-    # arm64-v8a (mencakup perangkat ARMv9+ masa depan, kompatibel biner)
-    add_definitions(-DMSVP_RIFE_ENABLED=1)
-    add_definitions(-DMSVP_HW_ACCEL_FULL=1)
-    message(STATUS "[MSVP] RIFE UNLOCKED untuk ABI: ${ANDROID_ABI}")
+if(NOT ANDROID_ABI STREQUAL "arm64-v8a")
+    message(FATAL_ERROR "[MSVP] ABI '${ANDROID_ABI}' tidak didukung. Proyek ini hanya build untuk arm64-v8a.")
 endif()
+
+add_definitions(-DMSVP_RIFE_ENABLED=1)
+add_definitions(-DMSVP_HW_ACCEL_FULL=1)
+message(STATUS "[MSVP] Build untuk arm64-v8a — RIFE unlocked, full HW acceleration (mencakup ARMv9+ masa depan)")
 
 # ------------------------------------------------------------------
 # Dependensi pihak ketiga (libass + rantai dependensinya).

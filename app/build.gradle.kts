@@ -25,6 +25,11 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        // Hanya 64-bit — dukungan armeabi-v7a (32-bit) dihapus.
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+
         externalNativeBuild {
             cmake {
                 cppFlags += listOf("-std=c++17", "-frtti", "-fexceptions")
@@ -60,18 +65,6 @@ android {
         }
     }
 
-    // ------------------------------------------------------------------
-    // ABI splits — APK terpisah per arsitektur
-    // ------------------------------------------------------------------
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("armeabi-v7a", "arm64-v8a")
-            isUniversalApk = false
-        }
-    }
-
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
@@ -94,26 +87,6 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = false
-        }
-    }
-}
-
-// ------------------------------------------------------------------
-// (Opsional) versionCode unik per-ABI split.
-// ------------------------------------------------------------------
-val abiVersionCodeOffset = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2)
-
-androidComponents {
-    onVariants { variant ->
-        variant.outputs.forEach { output ->
-            val abiName = output.filters
-                .find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI }
-                ?.identifier
-            val offset = abiVersionCodeOffset[abiName]
-            if (offset != null) {
-                output.versionCode.set(offset * 1_000_000 + appVersionCode)
-                output.versionName.set(appVersionName)
-            }
         }
     }
 }

@@ -16,8 +16,10 @@ class MainActivity : AppCompatActivity(), SurfaceHolder.Callback, Choreographer.
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.textEngineStatus.text =
-            if (NativeBridge.isRifeEnabled()) "RIFE: unlocked" else "RIFE: locked (armeabi-v7a)"
+        // Proyek ini hanya build untuk arm64-v8a, jadi RIFE selalu unlocked —
+        // isRifeEnabled() tetap dipanggil sebagai sanity check native bridge hidup.
+        check(NativeBridge.isRifeEnabled()) { "RIFE seharusnya selalu unlocked di arm64-v8a" }
+        binding.textEngineStatus.text = "RIFE: unlocked"
 
         binding.surfaceRender.holder.addCallback(this)
     }

@@ -28,7 +28,7 @@ FRIBIDI_TAG="v1.0.13"
 HARFBUZZ_TAG="8.5.0"
 LIBASS_TAG="0.17.3"
 
-ABIS=("armeabi-v7a" "arm64-v8a")
+ABIS=("arm64-v8a")   # armeabi-v7a (32-bit) tidak didukung lagi
 
 mkdir -p "$SRC_DIR" "$BUILD_DIR"
 
@@ -50,12 +50,7 @@ setup_toolchain_env() {
       AUTOCONF_HOST="aarch64-linux-android"
       MESON_CPU_FAMILY="aarch64"
       ;;
-    armeabi-v7a)
-      CLANG_TARGET="armv7a-linux-androideabi"
-      AUTOCONF_HOST="arm-linux-androideabi"
-      MESON_CPU_FAMILY="arm"
-      ;;
-    *) echo "ABI tidak dikenal: $abi"; exit 1 ;;
+    *) echo "ABI tidak didukung (proyek ini hanya arm64-v8a): $abi"; exit 1 ;;
   esac
 
   export AR="$TOOLCHAIN/bin/llvm-ar"
