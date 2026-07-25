@@ -88,7 +88,11 @@ build_freetype() {
   local abi="$1" pass="$2"
   setup_toolchain_env "$abi"
   pushd "$SRC_DIR/freetype" >/dev/null
-  [ -f configure ] || ./autogen.sh
+  # PENTING: jangan cek `[ -f configure ]` — FreeType sudah menyertakan file
+  # `configure` top-level di repo git-nya sejak awal clone, tapi itu BUKAN
+  # hasil generate untuk builds/unix. autogen.sh WAJIB selalu dijalankan
+  # agar builds/unix/configure (yang benar-benar dipakai) ter-generate.
+  ./autogen.sh
   make distclean >/dev/null 2>&1 || true
 
   local hb_flag="--without-harfbuzz"
@@ -130,7 +134,7 @@ build_libass() {
   local abi="$1"
   setup_toolchain_env "$abi"
   pushd "$SRC_DIR/libass" >/dev/null
-  [ -f configure ] || ./autogen.sh
+  ./autogen.sh
   make distclean >/dev/null 2>&1 || true
   ./configure --host="$AUTOCONF_HOST" --prefix="$PREFIX" \
     --enable-static --disable-shared --disable-fontconfig
