@@ -1,0 +1,27 @@
+# Build outputs
+*.iml
+.gradle/
+/build/
+/app/build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Local config
+/local.properties
+/.idea/
+.DS_Store
+
+# Secrets / signing (JANGAN PERNAH commit)
+*.jks
+*.keystore
+*_base64.txt
+dummy-local.jks
+
+# Dependensi native hasil build (dibangun via scripts/build_libass.sh, bukan sumber)
+third_party/_src/
+third_party/_build/
+third_party/freetype/
+third_party/fribidi/
+third_party/harfbuzz/
+third_party/libass/
