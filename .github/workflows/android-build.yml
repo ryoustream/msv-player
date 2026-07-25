@@ -29,6 +29,29 @@ jobs:
           sdkmanager --install "ndk;26.1.10909125" "cmake;3.22.1"
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.1.10909125" >> "$GITHUB_ENV"
 
+      - name: Cache libass + dependencies (freetype, fribidi, harfbuzz)
+        id: libass-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            third_party/freetype
+            third_party/fribidi
+            third_party/harfbuzz
+            third_party/libass
+          key: libass-deps-${{ runner.os }}-ndk26.1.10909125-${{ hashFiles('scripts/build_libass.sh') }}
+
+      - name: Install native build tools (autotools, meson, ninja)
+        if: steps.libass-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y autoconf automake libtool pkg-config build-essential meson ninja-build
+
+      - name: Build libass + dependencies for NDK
+        if: steps.libass-cache.outputs.cache-hit != 'true'
+        run: |
+          chmod +x scripts/build_libass.sh
+          ./scripts/build_libass.sh
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
