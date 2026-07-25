@@ -19,7 +19,9 @@ set -euo pipefail
 API=31
 HOST_TAG="linux-x86_64"   # ganti "darwin-x86_64" kalau build di Mac
 TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/${HOST_TAG}"
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../third_party" && pwd)"
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$PROJECT_ROOT/third_party"
+mkdir -p "$ROOT_DIR"   # Git tidak men-track direktori kosong — pastikan ada sebelum dipakai
 SRC_DIR="$ROOT_DIR/_src"
 BUILD_DIR="$ROOT_DIR/_build"
 
